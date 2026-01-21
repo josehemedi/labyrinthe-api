@@ -3,6 +3,7 @@ package labyrinthe.services;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -18,8 +19,9 @@ import lombok.Data;
 @Service
 public class PaymentService {
 
-    // Token Labyrinthe sécurisé côté serveur
-    private final String TOKEN = "$2y$12$RV5ADv4AY4IU3yhPjG5N8.bqyWU4ymmodrsU/CAsrAl4wDI6xgesS";
+    // Injection du token depuis les variables d'environnement / application.properties
+    @Value("${labyrinthe.token}")
+    private String token;
 
     private final String LABYRINTHE_API_URL = "https://api.labyrinthe-rdc.com/api/V1/payment/mobile";
 
@@ -44,9 +46,9 @@ public class PaymentService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        // Corps de la requête avec le token
+        // Corps de la requête avec le token injecté
         Map<String, Object> body = new HashMap<>();
-        body.put("token", TOKEN); // <-- ton token ici
+        body.put("token", token); // <-- token injecté depuis application.properties ou variable d'env
         body.put("phone", request.getPhoneNumber());
         body.put("amount", request.getAmount());
         body.put("currency", request.getCurrency());
